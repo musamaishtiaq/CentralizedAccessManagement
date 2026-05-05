@@ -1,0 +1,25 @@
+<script src="~/assets/libs/jquery/jquery.min.js" asp-append-version="true"></script>
+<script src="~/assets/libs/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+<script src="~/assets/libs/metismenu/metisMenu.min.js" asp-append-version="true"></script>
+<script src="~/assets/libs/simplebar/simplebar.min.js" asp-append-version="true"></script>
+<script src="~/assets/libs/node-waves/waves.min.js" asp-append-version="true"></script>
+<script src="~/assets/js/app.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+
+<script>
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+
+        document.cookie = `ThemePreference=${next}; path=/; max-age=31536000`;
+        document.documentElement.setAttribute('data-bs-theme', next);
+
+        const bootstrap = document.getElementById('bootstrap-style');
+        const app = document.getElementById('app-style');
+        if (bootstrap && app) {
+            bootstrap.href = next === 'dark' ? '@Url.Content("~/assets/css/bootstrap-dark.min.css")' : '@Url.Content("~/assets/css/bootstrap.min.css")';
+            app.href = next === 'dark' ? '@Url.Content("~/assets/css/app-dark.min.css")' : '@Url.Content("~/assets/css/app.min.css")';
+        }
+    }
+</script>
+

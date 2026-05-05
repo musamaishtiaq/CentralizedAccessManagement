@@ -1,0 +1,26 @@
+@{
+    var themeCookie = Context?.Request?.Cookies["ThemePreference"];
+    var isDarkTheme = string.Equals(themeCookie, "dark", StringComparison.OrdinalIgnoreCase);
+    var bootstrapCss = isDarkTheme ? "~/assets/css/bootstrap-dark.min.css" : "~/assets/css/bootstrap.min.css";
+    var appCss = isDarkTheme ? "~/assets/css/app-dark.min.css" : "~/assets/css/app.min.css";
+}
+
+<script>
+    (function () {
+        const theme = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('ThemePreference='))
+            ?.split('=')[1];
+
+        if (theme === 'dark') {
+            document.documentElement.setAttribute('data-bs-theme', 'dark');
+        }
+    })();
+</script>
+
+<link rel="stylesheet" type="text/css" href="@bootstrapCss" id="bootstrap-style" asp-append-version="true" />
+<link rel="stylesheet" type="text/css" href="~/assets/css/icons.min.css" asp-append-version="true" />
+<link rel="stylesheet" type="text/css" href="@appCss" id="app-style" asp-append-version="true" />
+<link rel="stylesheet" type="text/css" href="~/assets/libs/simplebar/simplebar.min.css" asp-append-version="true" />
+<link rel="stylesheet" type="text/css" href="~/css/site.css" asp-append-version="true" />
+

@@ -1,0 +1,38 @@
+<div class="vertical-menu">
+    <div data-simplebar class="h-100">
+        <div id="sidebar-menu">
+            <ul class="metismenu list-unstyled" id="side-menu">
+                <li class="menu-title">Menu</li>
+
+                <li>
+                    <a asp-area="" asp-page="/Index" class="waves-effect">
+                        <i class="ri-dashboard-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="javascript:void(0);" class="has-arrow waves-effect">
+                        <i class="ri-admin-line"></i>
+                        <span>Administration</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a asp-area="Administration" asp-controller="Users" asp-action="Index">Users</a></li>
+                        <li><a asp-area="Administration" asp-controller="Roles" asp-action="Index">Roles</a></li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="javascript:void(0);" class="has-arrow waves-effect">
+                        <i class="ri-tools-line"></i>
+                        <span>Configurations</span>
+                    </a>
+                    <ul class="sub-menu" aria-expanded="false">
+                        <li><a asp-area="Configuration" asp-controller="AppPermissions" asp-action="Index">App Permissions</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+

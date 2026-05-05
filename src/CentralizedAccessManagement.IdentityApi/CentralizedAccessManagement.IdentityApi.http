@@ -1,0 +1,6 @@
+@CentralizedAccessManagement.IdentityApi_HostAddress = http://localhost:5229
+
+GET {{CentralizedAccessManagement.IdentityApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

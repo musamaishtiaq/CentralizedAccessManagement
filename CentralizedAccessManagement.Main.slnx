@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Data/">
+    <Project Path="src/CentralizedAccessManagement.Application/CentralizedAccessManagement.Application.csproj" />
+    <Project Path="src/CentralizedAccessManagement.Domain/CentralizedAccessManagement.Domain.csproj" />
+    <Project Path="src/CentralizedAccessManagement.Infrastructure/CentralizedAccessManagement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="src/CentralizedAccessManagement.IdentityApi/CentralizedAccessManagement.IdentityApi.csproj" />
+    <Project Path="src/CentralizedAccessManagement.Web/CentralizedAccessManagement.Web.csproj" />
+  </Folder>
+</Solution>

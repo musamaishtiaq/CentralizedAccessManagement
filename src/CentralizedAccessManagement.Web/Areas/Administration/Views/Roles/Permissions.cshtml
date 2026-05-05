@@ -1,0 +1,209 @@
+@model CentralizedAccessManagement.Web.Areas.Administration.ViewModels.Roles.RolesIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Permissions";
+
+    static string ActionOrderKey(string action)
+    {
+        if (string.IsNullOrWhiteSpace(action)) return "99_";
+        if (action.Equals("View", StringComparison.OrdinalIgnoreCase) || action.Equals("Read", StringComparison.OrdinalIgnoreCase)) return "01";
+        if (action.Equals("Create", StringComparison.OrdinalIgnoreCase)) return "02";
+        if (action.Equals("Edit", StringComparison.OrdinalIgnoreCase) || action.Equals("Update", StringComparison.OrdinalIgnoreCase)) return "03";
+        if (action.Equals("Delete", StringComparison.OrdinalIgnoreCase)) return "04";
+        return "99_" + action;
+    }
+
+    static (string group, string module, string action) ParsePermission(string name, string group)
+    {
+        var g = string.IsNullOrWhiteSpace(group) ? "General" : group.Trim();
+        var value = name ?? string.Empty;
+        var parts = value.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 3 && parts[0].Equals("Perm", StringComparison.OrdinalIgnoreCase))
+        {
+            return (g, parts[1], parts[2]);
+        }
+        return (g, value, "Granted");
+    }
+
+    var all = Model.AllPermissions ?? Array.Empty<CentralizedAccessManagement.Application.Contracts.Admin.PermissionResponse>();
+    var selected = new HashSet<string>(Model.SelectedPermissions ?? Array.Empty<string>(), StringComparer.Ordinal);
+
+    var groups = all
+        .Select(p => string.IsNullOrWhiteSpace(p.Group) ? "General" : p.Group.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    if (groups.Count == 0) { groups.Add("General"); }
+    var defaultGroup = groups[0];
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">Roles</h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Administration</a></li>
+                        <li class="breadcrumb-item"><a asp-area="Administration" asp-controller="Roles" asp-action="Index" asp-route-appKey="@Model.AppKey">Roles</a></li>
+                        <li class="breadcrumb-item active">Permissions</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header border-bottom-0 bg-transparent pt-3 pb-0 px-3 px-md-4">
+                    <ul class="nav nav-tabs border-0 gap-1" id="rolePermTablist" role="tablist">
+                        @foreach (var g in groups)
+                        {
+                            <li class="nav-item" role="presentation">
+                                <button type="button"
+                                        class="nav-link px-3 @(string.Equals(g, defaultGroup, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                        data-rp-group="@g"
+                                        role="tab"
+                                        aria-selected="@(string.Equals(g, defaultGroup, StringComparison.OrdinalIgnoreCase) ? "true" : "false")">@g</button>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="card-body pt-3 px-3 px-md-4 pb-4">
+                    <h4 class="card-title mb-2">@Model.SelectedRoleName</h4>
+                    <p class="text-muted small mb-4">AppKey: <strong>@Model.AppKey</strong></p>
+
+                    <form asp-area="Administration" asp-controller="Roles" asp-action="Permissions" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="RoleId" value="@Model.SelectedRoleId" />
+                        <input type="hidden" name="AppKey" value="@Model.AppKey" />
+
+                        @foreach (var g in groups)
+                        {
+                            var gPerms = all
+                                .Where(p => string.Equals(string.IsNullOrWhiteSpace(p.Group) ? "General" : p.Group.Trim(), g, StringComparison.OrdinalIgnoreCase))
+                                .ToList();
+
+                            var parsed = gPerms
+                                .Select(p => (p, parsed: ParsePermission(p.Name, p.Group ?? string.Empty)))
+                                .ToList();
+
+                            var modules = parsed
+                                .Select(x => x.parsed.module)
+                                .Distinct(StringComparer.OrdinalIgnoreCase)
+                                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+                                .ToList();
+
+                            var actions = parsed
+                                .Select(x => x.parsed.action)
+                                .Distinct(StringComparer.OrdinalIgnoreCase)
+                                .OrderBy(ActionOrderKey)
+                                .ThenBy(x => x, StringComparer.OrdinalIgnoreCase)
+                                .ToList();
+
+                            var map = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+                            foreach (var row in parsed)
+                            {
+                                if (!map.TryGetValue(row.parsed.module, out var actionMap))
+                                {
+                                    actionMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                                    map[row.parsed.module] = actionMap;
+                                }
+                                actionMap[row.parsed.action] = row.p.Name;
+                            }
+
+                            <div class="role-perm-group @(string.Equals(g, defaultGroup, StringComparison.OrdinalIgnoreCase) ? "" : "d-none")" data-rp-group="@g">
+                                <div class="table-responsive border rounded-2">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th scope="col" class="ps-3 ps-md-4">Module</th>
+                                                @foreach (var action in actions)
+                                                {
+                                                    <th scope="col" class="text-center" style="width: 7rem;">@action</th>
+                                                }
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var module in modules)
+                                            {
+                                                <tr class="border-bottom">
+                                                    <td class="ps-3 ps-md-4 py-3 fw-semibold text-break">@module</td>
+                                                    @foreach (var action in actions)
+                                                    {
+                                                        if (map.TryGetValue(module, out var actionMap) && actionMap.TryGetValue(action, out var permName))
+                                                        {
+                                                            var isChecked = selected.Contains(permName);
+                                                            <td class="text-center py-3">
+                                                                <div class="form-check form-switch d-inline-flex justify-content-center m-0">
+                                                                    <input class="form-check-input"
+                                                                           type="checkbox"
+                                                                           name="Permissions"
+                                                                           value="@permName"
+                                                                           checked="@(isChecked ? "checked" : null)"
+                                                                           aria-label="@permName" />
+                                                                </div>
+                                                            </td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td class="text-center py-3 text-muted">—</td>
+                                                        }
+                                                    }
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mt-3 pt-1">
+                            <p class="text-muted small mb-0">
+                                Changes apply when you submit.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary waves-effect waves-light">Submit</button>
+                                <a asp-area="Administration" asp-controller="Roles" asp-action="Index" asp-route-appKey="@Model.AppKey" class="btn btn-dark">Back</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        (function () {
+            var tabButtons = document.querySelectorAll('.nav-link[data-rp-group]');
+            var panels = document.querySelectorAll('.role-perm-group');
+
+            function panelKey(el) {
+                return el.getAttribute('data-rp-group') || '';
+            }
+
+            function applyGroup(key) {
+                panels.forEach(function (p) {
+                    p.classList.toggle('d-none', panelKey(p) !== key);
+                });
+                tabButtons.forEach(function (btn) {
+                    var active = btn.getAttribute('data-rp-group') === key;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+            }
+
+            tabButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    applyGroup(btn.getAttribute('data-rp-group') || '');
+                });
+            });
+        })();
+    </script>
+}
+

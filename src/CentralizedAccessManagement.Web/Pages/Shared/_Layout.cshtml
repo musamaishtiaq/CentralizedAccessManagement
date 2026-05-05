@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+@{
+    var culture = System.Threading.Thread.CurrentThread.CurrentCulture;
+    var themeCookie = Context?.Request?.Cookies["ThemePreference"];
+    var isDarkTheme = string.Equals(themeCookie, "dark", StringComparison.OrdinalIgnoreCase);
+
+    var bootstrapCss = isDarkTheme ? "~/assets/css/bootstrap-dark.min.css" : "~/assets/css/bootstrap.min.css";
+    var appCss = isDarkTheme ? "~/assets/css/app-dark.min.css" : "~/assets/css/app.min.css";
+}
+<html lang="@culture.TwoLetterISOLanguageName" dir="ltr" data-bs-theme="@(isDarkTheme ? "dark" : "light")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Centralized Access Management</title>
+    <script type="importmap"></script>
+    @await RenderSectionAsync("Styles", required: false)
+    <partial name="_Styles" />
+    <link rel="stylesheet" href="~/CentralizedAccessManagement.Web.styles.css" asp-append-version="true" />
+</head>
+<body data-sidebar="dark">
+    @{
+        var path = Context?.Request?.Path.Value ?? string.Empty;
+        var isLogin = path.StartsWith("/Identity/Auth/Login", StringComparison.OrdinalIgnoreCase);
+    }
+
+    @if (!isLogin)
+    {
+        <div id="layout-wrapper">
+            <partial name="_Header" />
+            <partial name="_Sidebar" />
+
+            <div class="main-content">
+                <div class="page-content">
+                    @RenderBody()
+                </div>
+                <partial name="_Footer" />
+            </div>
+        </div>
+    }
+
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

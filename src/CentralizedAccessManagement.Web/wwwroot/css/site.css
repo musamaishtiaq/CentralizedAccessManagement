@@ -1,0 +1,62 @@
+.validation-summary-errors > ul {
+    list-style-type: none;
+    padding: 0px;
+}
+
+    .validation-summary-errors > ul > li {
+        font-size: 1em;
+        color: #f16c69;
+    }
+
+.input-validation-error, .input-validation-error:focus {
+    border-color: #f16c69;
+}
+
+.field-validation-error {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: .875em;
+    color: #f16c69;
+}
+
+.form-control.valid, .form-control.valid:focus {
+    border-color: #35a989;
+}
+
+.table th {
+    text-align: left;
+    text-transform: uppercase;
+}
+
+/* User Avatar Styling */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* User Info Container */
+.user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+/* User Name Line */
+.user-name-line {
+    font-size: 0.95rem;
+}
+
+/* User Email Line */
+.user-email-line {
+    font-size: 0.85rem;
+}
+
+/* Optional: Add hover effect */
+#page-header-user-dropdown:hover .user-avatar {
+    background-color: #495057 !important;
+}

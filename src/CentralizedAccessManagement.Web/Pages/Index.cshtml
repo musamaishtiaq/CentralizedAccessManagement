@@ -1,0 +1,74 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0">Dashboard</h4>
+            <div class="page-title-right">
+                @if (User?.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-primary waves-effect waves-light" asp-area="Administration" asp-controller="Users" asp-action="Index">
+                        Open Administration
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-primary waves-effect waves-light" asp-area="Identity" asp-controller="Auth" asp-action="Login">
+                        Sign in
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title mb-2">Quick actions</h4>
+                <p class="card-title-desc">
+                    Start with user access management, then configure role permissions per application.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary waves-effect waves-light" asp-area="Administration" asp-controller="Users" asp-action="Index">
+                        Manage users
+                    </a>
+                    <a class="btn btn-outline-primary waves-effect waves-light" asp-area="Administration" asp-controller="Roles" asp-action="Index">
+                        Manage roles
+                    </a>
+                    <a class="btn btn-outline-secondary waves-effect" asp-area="" asp-page="/Privacy">Privacy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title mb-2">Environment</h4>
+                <p class="card-title-desc">Basic runtime context for the current session.</p>
+
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr>
+                                <th scope="row" class="text-muted">Signed in</th>
+                                <td class="text-end">@(User?.Identity?.IsAuthenticated == true ? "Yes" : "No")</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" class="text-muted">User</th>
+                                <td class="text-end">@(User?.Identity?.IsAuthenticated == true ? (User?.Identity?.Name ?? "-") : "-")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
